@@ -1,0 +1,358 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.story-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+h1 {
+    text-align: center;
+    color: white;
+    font-size: 3em;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.subtitle {
+    text-align: center;
+    color: rgba(255,255,255,0.9);
+    font-size: 1.3em;
+    margin-bottom: 30px;
+}
+
+/* Scenario Selector */
+.scenario-selector {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.scenario-btn {
+    padding: 15px 30px;
+    font-size: 1.2em;
+    border: 3px solid white;
+    background: rgba(255,255,255,0.2);
+    color: white;
+    border-radius: 15px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-weight: bold;
+}
+
+.scenario-btn:hover {
+    background: rgba(255,255,255,0.3);
+    transform: scale(1.05);
+}
+
+.scenario-btn.active {
+    background: white;
+    color: #667eea;
+}
+
+/* Coffee Shop */
+.coffee-shop {
+    background: white;
+    border-radius: 20px;
+    padding: 40px;
+    margin-bottom: 30px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    min-height: 400px;
+}
+
+/* Customer Queue */
+.customer-queue {
+    margin-bottom: 30px;
+}
+
+.customer-queue h3 {
+    color: #667eea;
+    margin-bottom: 15px;
+    font-size: 1.3em;
+}
+
+.queue {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    min-height: 80px;
+    padding: 15px;
+    background: #f3f4f6;
+    border-radius: 10px;
+}
+
+.queue-customer {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2em;
+    animation: bounceIn 0.5s;
+    cursor: pointer;
+    transition: transform 0.3s;
+}
+
+.queue-customer:hover {
+    transform: scale(1.1);
+}
+
+@keyframes bounceIn {
+    0% { transform: scale(0); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+
+/* Counter Area */
+.counter-area {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    margin: 40px 0;
+    padding: 30px;
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    border-radius: 15px;
+}
+
+.barista {
+    text-align: center;
+}
+
+.barista-face {
+    font-size: 5em;
+    margin-bottom: 10px;
+    transition: all 0.5s;
+}
+
+.barista-face.frustrated {
+    animation: shake 0.5s;
+}
+
+.barista-face.happy {
+    animation: bounce 0.5s;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-10px) rotate(-5deg); }
+    75% { transform: translateX(10px) rotate(5deg); }
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+}
+
+.barista-name {
+    font-weight: bold;
+    color: #92400e;
+    font-size: 1.2em;
+}
+
+.barista-status {
+    color: #78350f;
+    margin-top: 5px;
+    font-style: italic;
+}
+
+/* Counter Display */
+.counter-display {
+    background: #1f2937;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: inset 0 2px 10px rgba(0,0,0,0.5);
+}
+
+.screen {
+    background: #10b981;
+    padding: 20px;
+    border-radius: 5px;
+    min-width: 250px;
+    text-align: center;
+    font-family: 'Courier New', monospace;
+}
+
+.screen-text {
+    color: #064e3b;
+    font-weight: bold;
+    font-size: 1.1em;
+    margin-bottom: 10px;
+}
+
+.screen-status {
+    color: #065f46;
+    font-size: 1.5em;
+    font-weight: bold;
+}
+
+.screen.loading {
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* Current Customer */
+.current-customer-area {
+    text-align: center;
+    min-height: 150px;
+}
+
+.current-customer {
+    display: inline-block;
+    padding: 20px;
+    background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+    border-radius: 15px;
+    animation: slideIn 0.5s;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(-100px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.customer-avatar {
+    font-size: 4em;
+    margin-bottom: 10px;
+}
+
+.customer-name {
+    font-size: 1.3em;
+    font-weight: bold;
+    color: #1e40af;
+}
+
+.customer-points {
+    font-size: 1.1em;
+    color: #3b82f6;
+    margin-top: 5px;
+}
+
+/* Metrics Panel */
+.metrics-panel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.metric {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.metric-label {
+    color: #6b7280;
+    font-size: 0.9em;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+}
+
+.metric-value {
+    font-size: 2.5em;
+    font-weight: bold;
+    color: #667eea;
+}
+
+/* Controls */
+.controls {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.btn-primary, .btn-secondary {
+    padding: 15px 40px;
+    font-size: 1.2em;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.3s;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+}
+
+.btn-primary:hover {
+    transform: scale(1.05);
+    box-shadow: 0 5px 20px rgba(16, 185, 129, 0.4);
+}
+
+.btn-secondary {
+    background: #6b7280;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #4b5563;
+}
+
+/* Narration */
+.narration {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    text-align: center;
+    font-size: 1.2em;
+    color: #374151;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    line-height: 1.6;
+}
+
+.narration.highlight {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    animation: highlightPulse 0.5s;
+}
+
+@keyframes highlightPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+}
+
+
+/* Back Links */
+.back-link {
+    display: inline-block;
+    padding: 10px 20px;
+    background: rgba(255,255,255,0.2);
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    margin: 0 10px;
+    transition: all 0.3s;
+    border: 2px solid white;
+}
+
+.back-link:hover {
+    background: white;
+    color: #667eea;
+}

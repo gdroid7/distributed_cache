@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coffee Shop Cache Story</title>
+    <link rel="stylesheet" href="/static/demo-style.css">
+</head>
+<body>
+    <div class="story-container">
+        <h1>☕ The Coffee Shop Cache Story</h1>
+        <p class="subtitle">Watch how caching makes everyone happy!</p>
+
+        <!-- Scenario Selector -->
+        <div class="scenario-selector">
+            <button class="scenario-btn active" onclick="selectScenario('without')">
+                🐌 Without Cache (Slow)
+            </button>
+            <button class="scenario-btn" onclick="selectScenario('with')">
+                ⚡ With Cache (Fast)
+            </button>
+        </div>
+
+        <!-- Coffee Shop Scene -->
+        <div class="coffee-shop">
+            <!-- Customer Queue -->
+            <div class="customer-queue">
+                <h3>Customers Waiting</h3>
+                <div id="queue" class="queue"></div>
+            </div>
+
+            <!-- Counter -->
+            <div class="counter-area">
+                <div class="barista" id="barista">
+                    <div class="barista-face">😊</div>
+                    <div class="barista-name">Sarah (Barista)</div>
+                    <div class="barista-status" id="baristaStatus">Ready to serve!</div>
+                </div>
+                
+                <div class="counter-display">
+                    <div class="screen" id="screen">
+                        <div class="screen-text">Loyalty System</div>
+                        <div class="screen-status" id="screenStatus">Ready</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Current Customer -->
+            <div class="current-customer-area">
+                <div id="currentCustomer" class="current-customer" style="display: none;">
+                    <div class="customer-avatar">👤</div>
+                    <div class="customer-info">
+                        <div class="customer-name" id="customerName"></div>
+                        <div class="customer-points" id="customerPoints"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Metrics -->
+        <div class="metrics-panel">
+            <div class="metric">
+                <div class="metric-label">Customers Served</div>
+                <div class="metric-value" id="served">0</div>
+            </div>
+            <div class="metric">
+                <div class="metric-label">Average Wait Time</div>
+                <div class="metric-value" id="avgTime">0ms</div>
+            </div>
+            <div class="metric">
+                <div class="metric-label">Barista Mood</div>
+                <div class="metric-value" id="mood">😊</div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button class="btn-primary" onclick="startDemo()">
+                ▶️ Start Demo
+            </button>
+            <button class="btn-secondary" onclick="resetDemo()">
+                🔄 Reset
+            </button>
+        </div>
+
+        <!-- Story Narration -->
+        <div class="narration" id="narration">
+            Click "Start Demo" to see the magic! ✨
+        </div>
+    </div>
+
+    <script src="/static/demo-script.js"></script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LRU Cache Visualizer</title>
+    <link rel="stylesheet" href="/static/lru-visualizer.css">
+</head>
+<body>
+    <div class="visualizer-container">
+        <h1>🔍 LRU Cache Internal Visualizer</h1>
+        <p class="subtitle">Watch the HashMap + Doubly Linked List in action!</p>
+
+        <!-- Back Link -->
+        <div style="text-align: center; margin-bottom: 20px;">
+            <a href="/" class="back-link">← Back to Dashboard</a>
+            <a href="/demo" class="back-link">🎭 Story Demo</a>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <div class="control-group">
+                <label>Customer ID:</label>
+                <input type="text" id="customerId" placeholder="e.g., 123" value="123">
+                <button class="btn-primary" onclick="accessCustomer()">
+                    🔍 Lookup Customer
+                </button>
+            </div>
+            <div class="control-group">
+                <button class="btn-secondary" onclick="clearCache()">
+                    🗑️ Clear Cache
+                </button>
+                <button class="btn-secondary" onclick="runAutoDemo()">
+                    ▶️ Auto Demo
+                </button>
+            </div>
+        </div>
+
+        <!-- Cache Stats -->
+        <div class="stats-bar">
+            <div class="stat">
+                <span class="stat-label">Cache Size:</span>
+                <span class="stat-value" id="cacheSize">0 / 5</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Hits:</span>
+                <span class="stat-value green" id="hits">0</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Misses:</span>
+                <span class="stat-value orange" id="misses">0</span>
+            </div>
+            <div class="stat">
+                <span class="stat-label">Hit Rate:</span>
+                <span class="stat-value" id="hitRate">0%</span>
+            </div>
+        </div>
+
+        <!-- Main Visualization Area -->
+        <div class="visualization-area">
+            <!-- HashMap Section -->
+            <div class="section">
+                <h2>📊 HashMap (O(1) Lookup)</h2>
+                <div class="hashmap" id="hashmap">
+                    <div class="hashmap-empty">HashMap is empty</div>
+                </div>
+            </div>
+
+            <!-- Doubly Linked List Section -->
+            <div class="section">
+                <h2>🔗 Doubly Linked List (LRU Order)</h2>
+                <div class="list-labels">
+                    <div class="label-mru">← MRU (Most Recently Used)</div>
+                    <div class="label-lru">LRU (Least Recently Used) →</div>
+                </div>
+                <div class="linked-list" id="linkedList">
+                    <div class="list-node dummy">
+                        <div class="node-label">HEAD</div>
+                        <div class="node-content">Dummy</div>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="list-node dummy">
+                        <div class="node-label">TAIL</div>
+                        <div class="node-content">Dummy</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Log -->
+        <div class="action-log-section">
+            <h2>📝 Action Log</h2>
+            <div class="action-log" id="actionLog">
+                <div class="log-entry info">Ready! Try looking up a customer...</div>
+            </div>
+        </div>
+
+        <!-- Explanation Panel -->
+        <div class="explanation-panel">
+            <h3>💡 How It Works</h3>
+            <div class="explanation-content">
+                <div class="explanation-item">
+                    <strong>HashMap:</strong> Provides O(1) lookup to find if a key exists and get its node pointer.
+                </div>
+                <div class="explanation-item">
+                    <strong>Doubly Linked List:</strong> Maintains LRU order. Most recently used items are at the HEAD, least recently used at the TAIL.
+                </div>
+                <div class="explanation-item">
+                    <strong>On Access:</strong> Node moves to HEAD (most recently used position).
+                </div>
+                <div class="explanation-item">
+                    <strong>On Eviction:</strong> When cache is full, remove node at TAIL (least recently used).
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/lru-visualizer.js"></script>
+</body>
+</html>

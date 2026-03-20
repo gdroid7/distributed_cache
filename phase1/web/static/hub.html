@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Distributed Cache — Learning Hub</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  min-height: 100vh;
+  padding: 30px 20px;
+  color: #e2e8f0;
+}
+
+.hub {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.hub-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.hub-header h1 {
+  font-size: 2.4em;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.5px;
+}
+
+.hub-header p {
+  color: #94a3b8;
+  margin-top: 8px;
+  font-size: 1.05em;
+}
+
+.server-status-bar {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-bottom: 36px;
+  flex-wrap: wrap;
+}
+
+.server-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 0.85em;
+  transition: all 0.3s;
+}
+
+.server-pill.up { border-color: #10b981; background: rgba(16,185,129,0.1); }
+.server-pill.down { border-color: #ef4444; background: rgba(239,68,68,0.1); }
+
+.dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #64748b;
+  transition: background 0.3s;
+}
+.server-pill.up .dot { background: #10b981; animation: blink 2s infinite; }
+.server-pill.down .dot { background: #ef4444; }
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.phase-section {
+  margin-bottom: 32px;
+}
+
+.phase-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.phase-label h2 {
+  font-size: 1em;
+  font-weight: 600;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.phase-label .line {
+  flex: 1;
+  height: 1px;
+  background: rgba(255,255,255,0.1);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 14px;
+  padding: 20px;
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.25s;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+  overflow: hidden;
+}
+
+.card:hover {
+  background: rgba(255,255,255,0.1);
+  border-color: rgba(255,255,255,0.25);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+}
+
+.card.offline {
+  opacity: 0.45;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
+.card-icon { font-size: 1.8em; }
+
+.card-title {
+  font-size: 1em;
+  font-weight: 600;
+  color: #f1f5f9;
+}
+
+.card-desc {
+  font-size: 0.82em;
+  color: #94a3b8;
+  line-height: 1.5;
+}
+
+.card-url {
+  font-family: 'Courier New', monospace;
+  font-size: 0.75em;
+  color: #64748b;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255,255,255,0.07);
+}
+
+.card-badge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  font-size: 0.7em;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 20px;
+  letter-spacing: 0.5px;
+}
+
+.badge-p1 { background: rgba(16,185,129,0.2); color: #10b981; border: 1px solid #10b981; }
+.badge-p2 { background: rgba(99,102,241,0.2); color: #818cf8; border: 1px solid #818cf8; }
+
+.offline-tag {
+  font-size: 0.72em;
+  color: #ef4444;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.footer {
+  text-align: center;
+  margin-top: 40px;
+  color: #475569;
+  font-size: 0.82em;
+}
+
+.footer span { color: #667eea; }
+</style>
+</head>
+<body>
+<div class="hub">
+
+  <div class="hub-header">
+    <h1>&#9749; Distributed Cache</h1>
+    <p>Learning Hub &mdash; all demos in one place</p>
+  </div>
+
+  <!-- Live server status pills -->
+  <div class="server-status-bar">
+    <div class="server-pill" id="pill-8080">
+      <div class="dot"></div>
+      <span>Phase 1 &mdash; :8080</span>
+    </div>
+    <div class="server-pill" id="pill-8081">
+      <div class="dot"></div>
+      <span>Branch A &mdash; :8081</span>
+    </div>
+    <div class="server-pill" id="pill-8082">
+      <div class="dot"></div>
+      <span>Branch B &mdash; :8082</span>
+    </div>
+  </div>
+
+  <!-- Phase 1 -->
+  <div class="phase-section">
+    <div class="phase-label">
+      <h2>Phase 1 &mdash; LRU Cache Fundamentals</h2>
+      <div class="line"></div>
+    </div>
+    <div class="cards">
+
+      <a class="card" id="card-p1-main" href="/phase1/coffee">
+        <span class="card-badge badge-p1">Phase 1</span>
+        <div class="card-icon">&#128202;</div>
+        <div class="card-title">Main Dashboard</div>
+        <div class="card-desc">Live cache stats, hit/miss counters, load test runner</div>
+        <div class="card-url">/phase1/coffee</div>
+      </a>
+
+      <a class="card" id="card-p1-story" href="/phase1/coffee/interactive">
+        <span class="card-badge badge-p1">Phase 1</span>
+        <div class="card-icon">&#127917;</div>
+        <div class="card-title">Story Demo</div>
+        <div class="card-desc">Sarah the barista &mdash; animated coffee shop showing cache in action</div>
+        <div class="card-url">/phase1/coffee/interactive</div>
+      </a>
+
+      <a class="card" id="card-p1-viz" href="/phase1/coffee/visualizer">
+        <span class="card-badge badge-p1">Phase 1</span>
+        <div class="card-icon">&#128300;</div>
+        <div class="card-title">LRU Visualizer</div>
+        <div class="card-desc">Watch the HashMap + Doubly Linked List update in real time</div>
+        <div class="card-url">/phase1/coffee/visualizer</div>
+      </a>
+
+    </div>
+  </div>
+
+  <!-- Phase 2 -->
+  <div class="phase-section">
+    <div class="phase-label">
+      <h2>Phase 2 &mdash; Distributed Cache with Redis</h2>
+      <div class="line"></div>
+    </div>
+    <div class="cards">
+
+      <a class="card offline" id="card-p2-a" href="http://localhost:8081/phase2/distributed" target="_blank">
+        <span class="card-badge badge-p2">Phase 2</span>
+        <div class="card-icon">&#127760;</div>
+        <div class="card-title">Branch A Dashboard</div>
+        <div class="card-desc">Cross-branch sync, Redis data inspector, connection pool visualizer</div>
+        <div class="card-url">localhost:8081/phase2/distributed</div>
+        <div class="offline-tag" id="tag-8081">&#9679; Server offline</div>
+      </a>
+
+      <a class="card offline" id="card-p2-b" href="http://localhost:8082/phase2/distributed" target="_blank">
+        <span class="card-badge badge-p2">Phase 2</span>
+        <div class="card-icon">&#127978;</div>
+        <div class="card-title">Branch B Dashboard</div>
+        <div class="card-desc">Same distributed demo served from Branch B on port 8082</div>
+        <div class="card-url">localhost:8082/phase2/distributed</div>
+        <div class="offline-tag" id="tag-8082">&#9679; Server offline</div>
+      </a>
+
+    </div>
+  </div>
+
+  <div class="footer">
+    Auto-refreshing server status every 5s &mdash; built with <span>Go + Redis</span>
+  </div>
+
+</div>
+
+<script>
+const checks = [
+  { port: 8080, pill: 'pill-8080', cards: [], tags: [] },
+  { port: 8081, pill: 'pill-8081', cards: ['card-p2-a'], tags: ['tag-8081'] },
+  { port: 8082, pill: 'pill-8082', cards: ['card-p2-b'], tags: ['tag-8082'] },
+];
+
+async function pingPort(port) {
+  // Port 8080 is same origin — use /api/cache/stats
+  // Ports 8081/8082 use /health (CORS enabled)
+  const url = port === 8080
+    ? '/api/cache/stats'
+    : `http://localhost:${port}/health`;
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(1500) });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function refreshStatus() {
+  for (const check of checks) {
+    const up = await pingPort(check.port);
+    const pill = document.getElementById(check.pill);
+
+    pill.classList.toggle('up', up);
+    pill.classList.toggle('down', !up);
+
+    for (const cardId of check.cards) {
+      const card = document.getElementById(cardId);
+      if (!card) continue;
+      card.classList.toggle('offline', !up);
+    }
+
+    for (const tagId of check.tags) {
+      const tag = document.getElementById(tagId);
+      if (!tag) continue;
+      tag.style.display = up ? 'none' : 'block';
+    }
+  }
+}
+
+refreshStatus();
+setInterval(refreshStatus, 5000);
+</script>
+</body>
+</html>

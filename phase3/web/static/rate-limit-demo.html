@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 3 — Rate Limiter Dashboard</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0f172a; color: #e2e8f0; min-height: 100vh; }
+  header { background: #1e293b; padding: 1rem 2rem; border-bottom: 1px solid #334155; display: flex; align-items: center; gap: 1rem; }
+  header h1 { font-size: 1.25rem; font-weight: 700; color: #f8fafc; }
+  header .badge { background: #22c55e; color: #fff; font-size: 0.7rem; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 1.5rem; }
+  .card h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; margin-bottom: 1rem; }
+  .client-row { margin-bottom: 1.25rem; }
+  .client-label { display: flex; justify-content: space-between; margin-bottom: 0.4rem; font-size: 0.9rem; }
+  .client-name { font-weight: 600; }
+  .client-count { color: #94a3b8; font-size: 0.8rem; }
+  .bar-track { background: #0f172a; border-radius: 999px; height: 10px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease, background 0.4s ease; }
+  .bar-fill.green  { background: #22c55e; }
+  .bar-fill.yellow { background: #eab308; }
+  .bar-fill.red    { background: #ef4444; }
+  .bar-fill.grey   { background: #475569; }
+  .log-card { display: flex; flex-direction: column; }
+  .log-scroll { overflow-y: auto; max-height: 320px; margin-top: 0; }
+  .log-scroll::-webkit-scrollbar { width: 6px; }
+  .log-scroll::-webkit-scrollbar-track { background: #0f172a; border-radius: 3px; }
+  .log-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  .log-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  .log-table th { text-align: left; color: #64748b; font-weight: 500; padding: 0.4rem 0.5rem; border-bottom: 1px solid #334155; position: sticky; top: 0; background: #1e293b; z-index: 1; }
+  .log-table td { padding: 0.35rem 0.5rem; border-bottom: 1px solid #1e293b; }
+  .log-table tr:hover td { background: #0f172a; }
+  .status-allow { color: #22c55e; font-weight: 700; }
+  .status-deny  { color: #ef4444; font-weight: 700; }
+  .attack-panel { margin-top: 1.5rem; }
+  .attack-stats { display: flex; gap: 2rem; margin-top: 1rem; }
+  .stat { text-align: center; }
+  .stat .value { font-size: 2rem; font-weight: 800; }
+  .stat .label { font-size: 0.75rem; color: #94a3b8; margin-top: 0.25rem; }
+  .stat.allowed .value { color: #22c55e; }
+  .stat.blocked .value { color: #ef4444; }
+  .stat.total   .value { color: #60a5fa; }
+  .btn { padding: 0.5rem 1.25rem; border-radius: 8px; border: none; cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: opacity 0.2s; }
+  .btn:hover { opacity: 0.85; }
+  .btn-primary { background: #3b82f6; color: #fff; }
+  .btn-danger  { background: #ef4444; color: #fff; }
+  .btn-success { background: #22c55e; color: #fff; }
+  .btn-row { display: flex; gap: 0.75rem; margin-top: 1rem; flex-wrap: wrap; }
+  .empty { color: #475569; font-size: 0.85rem; text-align: center; padding: 1.5rem; }
+  .pulse { animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+</style>
+</head>
+<body>
+<header>
+  <span>🛡️</span>
+  <h1>Phase 3 — Payment API Rate Limiter</h1>
+  <span class="badge" id="status-badge">LIVE</span>
+</header>
+
+<div class="container">
+  <div class="grid">
+
+    <!-- Client Progress Bars -->
+    <div class="card">
+      <h2>Client Rate Limit Status</h2>
+      <div id="clients-container">
+        <div class="empty">Waiting for requests…</div>
+      </div>
+    </div>
+
+    <!-- Live Request Log -->
+    <div class="card log-card">
+      <h2>Live Request Log</h2>
+      <div class="log-scroll" id="log-scroll">
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Client</th>
+              <th>Status</th>
+              <th>Remaining</th>
+            </tr>
+          </thead>
+          <tbody id="log-body">
+            <tr><td colspan="4" class="empty">No requests yet</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Attack Simulation Panel — outside grid so it never gets pushed -->
+  <div class="card attack-panel">
+      <h2>Attack Simulation</h2>
+      <div class="attack-stats">
+        <div class="stat total">
+          <div class="value" id="sim-total">0</div>
+          <div class="label">Total Sent</div>
+        </div>
+        <div class="stat allowed">
+          <div class="value" id="sim-allowed">0</div>
+          <div class="label">Allowed</div>
+        </div>
+        <div class="stat blocked">
+          <div class="value" id="sim-blocked">0</div>
+          <div class="label">Blocked (429)</div>
+        </div>
+        <div class="stat">
+          <div class="value" id="sim-pct" style="color:#f59e0b">—</div>
+          <div class="label">Block Rate</div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-success" onclick="simulateNormalUser()">▶ Normal User (10 req)</button>
+        <button class="btn btn-danger"  onclick="simulateAttack()">⚡ Attack (100 req rapid)</button>
+        <button class="btn btn-primary" onclick="resetSim()">↺ Reset Stats</button>
+      </div>
+    </div>
+
+</div>
+
+<script>
+const API = '';
+const MAX_LOG = 10000;
+let logEntries = [];
+let simTotal = 0, simAllowed = 0, simBlocked = 0;
+let clientState = {}; // clientID -> {allowed, rejected, limit}
+
+async function fetchMetrics() {
+  try {
+    const res = await fetch(`${API}/api/rate-limit/metrics`);
+    if (!res.ok) return;
+    const data = await res.json();
+    renderClients(data.clients || {});
+  } catch(e) { /* server not running */ }
+}
+
+function renderClients(clients) {
+  const container = document.getElementById('clients-container');
+  if (Object.keys(clients).length === 0) {
+    container.innerHTML = '<div class="empty">Waiting for requests…</div>';
+    return;
+  }
+  container.innerHTML = '';
+  for (const [id, c] of Object.entries(clients)) {
+    const total = c.allowed + c.rejected;
+    const limit = 10; // minute window limit
+    const pct = Math.min((total / limit) * 100, 100);
+    let cls = 'green';
+    if (c.rejected > 0) cls = 'grey';
+    else if (pct >= 90) cls = 'red';
+    else if (pct >= 50) cls = 'yellow';
+
+    const div = document.createElement('div');
+    div.className = 'client-row';
+    div.innerHTML = `
+      <div class="client-label">
+        <span class="client-name">${id}</span>
+        <span class="client-count">${c.allowed} allowed / ${c.rejected} blocked</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill ${cls}" style="width:${pct}%"></div>
+      </div>`;
+    container.appendChild(div);
+  }
+}
+
+function addLog(clientID, status, remaining) {
+  const now = new Date().toLocaleTimeString();
+  logEntries.push({ time: now, clientID, status, remaining });
+  appendLogRow({ time: now, clientID, status, remaining });
+}
+
+function appendLogRow(e) {
+  const tbody = document.getElementById('log-body');
+  const scroller = document.getElementById('log-scroll');
+  // Remove placeholder row if present
+  if (tbody.rows.length === 1 && tbody.rows[0].cells[0].colSpan === 4) {
+    tbody.innerHTML = '';
+  }
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td>${e.time}</td>
+    <td>${e.clientID}</td>
+    <td class="${e.status === 200 ? 'status-allow' : 'status-deny'}">${e.status === 200 ? '✓ ALLOW' : '✗ BLOCK'}</td>
+    <td>${e.remaining >= 0 ? e.remaining : '—'}</td>`;
+  tbody.appendChild(tr);
+  scroller.scrollTop = scroller.scrollHeight;
+}
+
+function renderLog() {
+  const tbody = document.getElementById('log-body');
+  const scroller = document.getElementById('log-scroll');
+  if (logEntries.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" class="empty">No requests yet</td></tr>';
+    return;
+  }
+  tbody.innerHTML = logEntries.map(e => `
+    <tr>
+      <td>${e.time}</td>
+      <td>${e.clientID}</td>
+      <td class="${e.status === 200 ? 'status-allow' : 'status-deny'}">${e.status === 200 ? '✓ ALLOW' : '✗ BLOCK'}</td>
+      <td>${e.remaining >= 0 ? e.remaining : '—'}</td>
+    </tr>`).join('');
+  scroller.scrollTop = scroller.scrollHeight;
+}
+
+async function sendRequest(clientID) {
+  try {
+    const res = await fetch(`${API}/api/payment`, {
+      method: 'POST',
+      headers: { 'X-API-Key': clientID, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amount: 100 })
+    });
+    const remaining = parseInt(res.headers.get('X-RateLimit-Remaining') ?? '-1');
+    addLog(clientID, res.status, remaining);
+    return res.status;
+  } catch(e) {
+    addLog(clientID, 0, -1);
+    return 0;
+  }
+}
+
+async function simulateNormalUser() {
+  const clientID = 'user:alice';
+  for (let i = 0; i < 10; i++) {
+    const status = await sendRequest(clientID);
+    simTotal++;
+    if (status === 200) simAllowed++; else simBlocked++;
+    updateSimStats();
+    await sleep(200);
+  }
+  fetchMetrics();
+}
+
+async function simulateAttack() {
+  const clientID = 'user:hacker';
+  const promises = [];
+  for (let i = 0; i < 100; i++) {
+    promises.push(sendRequest(clientID).then(status => {
+      simTotal++;
+      if (status === 200) simAllowed++; else simBlocked++;
+      updateSimStats();
+    }));
+  }
+  await Promise.all(promises);
+  fetchMetrics();
+}
+
+function resetSim() {
+  simTotal = 0; simAllowed = 0; simBlocked = 0;
+  logEntries = [];
+  document.getElementById('log-body').innerHTML = '<tr><td colspan="4" class="empty">No requests yet</td></tr>';
+  updateSimStats();
+}
+
+function updateSimStats() {
+  document.getElementById('sim-total').textContent = simTotal;
+  document.getElementById('sim-allowed').textContent = simAllowed;
+  document.getElementById('sim-blocked').textContent = simBlocked;
+  const pct = simTotal > 0 ? Math.round((simBlocked / simTotal) * 100) : 0;
+  document.getElementById('sim-pct').textContent = simTotal > 0 ? pct + '%' : '—';
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// Poll metrics every second
+setInterval(fetchMetrics, 1000);
+fetchMetrics();
+</script>
+</body>
+</html>
